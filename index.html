@@ -16,6 +16,10 @@
      Regels toevoegen of weghalen mag; zet tussen de regels een komma.
    ===================================================================== */
 window.TEKST = {
+  // Poster op de gevel, naast de ingang
+  posterTitel: "Sinterklaas actie!",
+  posterTekst: "Kom binnen",
+
   // Startscherm van het spel
   spelTitel:   "Een surprise in Het Concertgebouw",
   spelIntro:   "Sinterklaas heeft iets voor je klaargezet! Loop over het plein naar Het Concertgebouw en ga door de middelste deur naar binnen. Bij de kassa in de hal ligt je cadeau.",
@@ -233,7 +237,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 6px;border:1px solid #bba98f
     <dt>Knoppen linksonder</dt><dd>vasthouden om te lopen of te draaien</dd>
     <dt>Vinger vegen</dt><dd>over het scherm om rond te kijken</dd>
     <dt>‘Praat’-knop</dt><dd>verschijnt vanzelf bij de kassa</dd>
-    <dt>♪ Muziek</dt><dd>knop rechtsonder: muziek aan of uit</dd>
+    <dt>♪ Muziek</dt><dd>de knop ‘♪ Muziek’: muziek aan of uit</dd>
   </dl>
 </div>
 <div id="sound" class="hidden"><button class="btn" id="musicbtn">♪ Muziek: aan</button><span id="nowplaying" class="hidden"></span></div>
@@ -293,7 +297,10 @@ const scene = new THREE.Scene();
 const HORIZON = new THREE.Color('#f3d9b8');
 scene.fog = new THREE.Fog(HORIZON, 70, 230);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.25, 600);
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false); camera.aspect = w/h;
+  // keep roughly the same horizontal view on an upright phone as on a computer
+  camera.fov = camera.aspect < 1 ? Math.min(95, 2*Math.atan(Math.tan(0.62)/camera.aspect)*180/Math.PI) : 68;
+  camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 /* sky dome */
@@ -491,6 +498,30 @@ const BLD = {x0:-28.5, x1:28.5, zFront:0, zBack:-42};
   box(2*OW+1.2, 0.35, 0.5, 0, OH+0.3, zf+0.22, M.stoneplain);
   const entr = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 0.62), new THREE.MeshStandardMaterial({map:textTex('INGANG · KASSA', {w:1024, h:190, bg:'#7a1f2b', fg:'#fff3dc', font:'bold 104px Georgia, serif', spacing:6}), roughness:.6}));
   entr.position.set(0, OH+0.95, zf+0.2); scene.add(entr);
+  // Sinterklaas posters on both sides of the entrance
+  [-1, 1].forEach(sd => {
+    const tex = canvasTex(600, 820, (g, w, h) => {
+      g.fillStyle = '#b3172b'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#f2c14e'; g.lineWidth = 16; g.strokeRect(22, 22, w-44, h-44);
+      g.lineWidth = 4; g.strokeRect(46, 46, w-92, h-92);
+      // mitre
+      const cx = w/2, top = 90;
+      g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(cx-95, top+250); g.lineTo(cx-95, top+90); g.quadraticCurveTo(cx-60, top+10, cx, top-20); g.quadraticCurveTo(cx+60, top+10, cx+95, top+90); g.lineTo(cx+95, top+250); g.closePath(); g.fill();
+      g.fillStyle = '#c4202f'; g.beginPath(); g.moveTo(cx-75, top+235); g.lineTo(cx-75, top+100); g.quadraticCurveTo(cx-45, top+35, cx, top+10); g.quadraticCurveTo(cx+45, top+35, cx+75, top+100); g.lineTo(cx+75, top+235); g.closePath(); g.fill();
+      g.fillStyle = '#f2c14e'; g.fillRect(cx-12, top+70, 24, 130); g.fillRect(cx-50, top+112, 100, 24);
+      g.fillRect(cx-100, top+235, 200, 22);
+      // text
+      g.textAlign = 'center'; g.fillStyle = '#fff7e8';
+      const fit = (txt, size, y, font) => { let s = size; do { g.font = `${font} ${s}px Georgia, serif`; s -= 2; } while (g.measureText(txt).width > w-110 && s > 20); g.fillText(txt, cx, y); };
+      fit(T.posterTitel, 78, 470, 'bold');
+      g.fillStyle = '#f2c14e'; fit(T.posterTekst, 66, 590, 'italic bold');
+      g.font = 'bold 110px Georgia, serif'; g.fillStyle = '#fff7e8'; g.fillText(sd < 0 ? '→' : '←', cx, 730);
+    });
+    const px = sd * 3.37;
+    box(1.9, 2.62, 0.1, px, 2.55, zf+0.23, M.gold, {shadow:false});
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.76, 2.42), new THREE.MeshStandardMaterial({map:tex, roughness:.6}));
+    p.position.set(px, 2.55, zf+0.3); scene.add(p);
+  });
   [-6.2, 6.2].forEach(x => {
     const dw = 2.9, dh = 4.7;
     const d = new THREE.Mesh(new THREE.PlaneGeometry(dw, dh - dw/2), M.door); d.position.set(x, 1+ (dh-dw/2)/2, zf+0.2); scene.add(d);
@@ -728,7 +759,7 @@ function tree(x, z, s=1){
   collide(x-0.4*s, x+0.4*s, z-0.4*s, z+0.4*s);
 }
 for (let z=-30; z<=28; z+=9) { tree(-42, z, 1.25); }
-for (let x=-50; x<=50; x+=10) { if (Math.abs(x-8) > 6) tree(x, 38 + (x%20===0?2:0), 1.1); }
+for (let x=-50; x<=50; x+=10) { if (x < -12 || x > 22) tree(x, 38 + (x%20===0?2:0), 1.1); }
 for (let z=10; z<=28; z+=9) tree(52, z, 1.15);
 [[-30,60],[-12,74],[25,68],[40,88],[-40,92],[18,100]].forEach(([x,z]) => tree(x, z, 1.4));
 function lamp(x, z){
@@ -782,7 +813,8 @@ function block(x, z, w, d, h, color){
 block(80, -10, 14, 60, 16, '#9a6b52'); block(80, 45, 14, 40, 14, '#b08a6e'); block(-62, -10, 14, 70, 15, '#8e5f4a');
 
 /* ------------------------------------------------------------------ player + controls */
-const player = {x: 4, z: 58, yaw: -0.06, pitch: -0.02, r: 0.38};
+const NARROW = IS_TOUCH || innerWidth <= 640 || innerWidth < innerHeight || innerHeight <= 500;
+const player = NARROW ? {x: 2, z: 46, yaw: -0.04, pitch: 0.1, r: 0.38} : {x: 4, z: 58, yaw: -0.06, pitch: 0.02, r: 0.38};
 const EYE = 1.65, BOUNDS = [-54, 70, -48, 110];
 const keys = {};
 let started = false, paused = true, bob = 0;
@@ -825,7 +857,7 @@ document.querySelectorAll('#pad button').forEach(b => {
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
-let helpHidden = false;
+let helpHidden = NARROW;
 function showHud(v){
   $('#pad').classList.toggle('hidden', !v);
   $('#help').classList.toggle('hidden', !v || helpHidden);
@@ -1177,7 +1209,10 @@ function begin(){
   $('#start').classList.add('hidden');
   audioInit(); if (snd.musicOn) resumeMusic();
   showHud(true);
-  setHint('Ga door de middelste deur naar binnen: de kassa is in de hal');
+  if (NARROW){
+    setHint('Veeg over het scherm om rond te kijken. Lopen doe je met de knoppen linksonder.');
+    setTimeout(() => { if (!paused && !nearNpc) setHint('Ga door de middelste deur naar binnen: de kassa is in de hal'); }, 7000);
+  } else setHint('Ga door de middelste deur naar binnen: de kassa is in de hal');
 }
 $('#play').addEventListener('click', begin);
 $('#direct').addEventListener('click', () => { $('#start').classList.add('hidden'); openTool(); });
