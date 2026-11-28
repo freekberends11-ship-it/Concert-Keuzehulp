@@ -7,6 +7,25 @@
 <title>Naar Het Concertgebouw</title>
 
 <script>
+/* Automatic update: when opened from the web, check whether a newer version is online
+   (phones often keep an old copy in their cache) and if so reload once. */
+window.BUILD_ID = "20261128-153151";
+(function(){
+  if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+  fetch(location.href.split('#')[0], {cache: 'reload'})
+    .then(r => r.ok ? r.text() : '')
+    .then(t => {
+      const m = t.match(/window\.BUILD_ID = "([^"]+)"/);
+      if (!m || m[1] === window.BUILD_ID) return;
+      let tried = null; try { tried = sessionStorage.getItem('reloadedFor'); } catch(_){}
+      if (tried === m[1]) return;                       // reload at most once per new version
+      try { sessionStorage.setItem('reloadedFor', m[1]); } catch(_){}
+      location.reload();
+    }).catch(() => {});
+})();
+</script>
+
+<script>
 /* =====================================================================
    TEKSTEN: PAS HIER GERUST AAN
    ---------------------------------------------------------------------
