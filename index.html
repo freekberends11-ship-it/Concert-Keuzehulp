@@ -92,7 +92,7 @@ window.TEKST = {
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1412;font-family:var(--sans);color:var(--ink)}
-#scene{position:fixed;inset:0;touch-action:none;cursor:grab}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #scene:active{cursor:grabbing}
 .hidden{display:none!important}
 
@@ -316,7 +316,7 @@ const scene = new THREE.Scene();
 const HORIZON = new THREE.Color('#f3d9b8');
 scene.fog = new THREE.Fog(HORIZON, 70, 230);
 const camera = new THREE.PerspectiveCamera(68, 1, 0.25, 600);
-function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h,false); camera.aspect = w/h;
+function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w,h); camera.aspect = w/h;
   // keep roughly the same horizontal view on an upright phone as on a computer
   camera.fov = camera.aspect < 1 ? Math.min(95, 2*Math.atan(Math.tan(0.62)/camera.aspect)*180/Math.PI) : 68;
   camera.updateProjectionMatrix(); }
