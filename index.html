@@ -908,7 +908,6 @@ function move(dt){
   if (keys.ArrowRight) turn += 1;
   f += -stickVec.y; s += stickVec.x;
   player.yaw += turn * 1.9 * dt;
-  if (IS_TOUCH && (f || s) && !look) player.pitch += (0.05 - player.pitch) * Math.min(1, 6 * dt);
   const L = Math.hypot(f, s); if (L > 1){ f /= L; s /= L; }
   const speed = (keys.ShiftLeft || keys.ShiftRight) ? 7.5 : 3.8;
   const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
